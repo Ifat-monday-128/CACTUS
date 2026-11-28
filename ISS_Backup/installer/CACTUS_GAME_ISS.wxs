@@ -1,0 +1,53 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="CACTUS_GAME_ISS"
+           Manufacturer="CACTUS_GAME_ISS"
+           Version="1.0.1"
+           UpgradeCode="8F43014D-51CB-45F1-9A63-954B79F78E34"
+           Scope="perUser">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of CACTUS_GAME_ISS is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="INSTALLFOLDER" Name="CACTUS_GAME_ISS" />
+    </StandardDirectory>
+
+    <Component Id="MainApplication" Directory="INSTALLFOLDER">
+      <File Id="MainExecutable"
+            Source="..\artifacts\publish\CACTUS_GAME_ISS.exe"
+            KeyPath="yes">
+        <Shortcut Id="StartMenuShortcut"
+                  Directory="ProgramMenuFolder"
+                  Name="CACTUS_GAME_ISS"
+                  Description="One-way file backup utility"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Advertise="yes" />
+      </File>
+    </Component>
+
+    <Component Id="ApplicationRegistration" Directory="INSTALLFOLDER">
+      <RegistryValue Root="HKCU"
+                     Key="Software\CACTUS_GAME_ISS"
+                     Name="Installed"
+                     Type="integer"
+                     Value="1"
+                     KeyPath="yes" />
+      <RemoveRegistryValue Root="HKCU"
+                           Key="Software\Microsoft\Windows\CurrentVersion\Run"
+                           Name="CACTUS_GAME_ISS" />
+      <RemoveRegistryValue Root="HKCU"
+                           Key="Software\Microsoft\Windows\CurrentVersion\Run"
+                           Name="DownloadBackup" />
+    </Component>
+
+    <Feature Id="MainFeature" Title="CACTUS_GAME_ISS">
+      <ComponentRef Id="MainApplication" />
+      <ComponentRef Id="ApplicationRegistration" />
+      <Files Include="..\artifacts\publish\**" Directory="INSTALLFOLDER">
+        <Exclude Files="..\artifacts\publish\CACTUS_GAME_ISS.exe" />
+      </Files>
+    </Feature>
+
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+  </Package>
+</Wix>

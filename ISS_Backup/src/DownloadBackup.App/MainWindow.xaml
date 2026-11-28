@@ -1,0 +1,291 @@
+<Window x:Class="DownloadBackup.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CACTUS_GAME_ISS" Height="780" Width="900"
+        MinHeight="680" MinWidth="760" WindowStartupLocation="CenterScreen"
+        Background="#F3F4F6" PreviewKeyDown="Window_PreviewKeyDown">
+    <Grid>
+    <Grid x:Name="DashboardPanel" Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,18">
+            <TextBlock Text="CACTUS_GAME_ISS" FontSize="28" FontWeight="SemiBold" Foreground="#111827"/>
+            <TextBlock Margin="0,5,0,0" Foreground="#4B5563"
+                       Text="One-way backup: deleting or renaming a source item never deletes its existing backup."/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Background="White" CornerRadius="8" Padding="18" Margin="0,0,0,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Source folder" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                <TextBox x:Name="SourceTextBox" Grid.Row="0" Grid.Column="1" Margin="0,0,8,10"/>
+                <Button Grid.Row="0" Grid.Column="2" Margin="0,0,0,10" Content="Browse…" Click="BrowseSource_Click"/>
+
+                <TextBlock Grid.Row="1" Text="Destination folder" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                <TextBox x:Name="DestinationTextBox" Grid.Row="1" Grid.Column="1" Margin="0,0,8,10"/>
+                <Button Grid.Row="1" Grid.Column="2" Margin="0,0,0,10" Content="Browse…" Click="BrowseDestination_Click"/>
+
+                <TextBlock Grid.Row="2" Text="Conflict policy" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                <ComboBox x:Name="ConflictComboBox" Grid.Row="2" Grid.Column="1" Margin="0,0,8,10"
+                          SelectedValuePath="Tag">
+                    <ComboBoxItem Content="Keep both (add a numeric suffix)" Tag="KeepBoth"/>
+                    <ComboBoxItem Content="Overwrite only when the source is newer" Tag="OverwriteIfSourceNewer"/>
+                    <ComboBoxItem Content="Skip existing destination files" Tag="Skip"/>
+                </ComboBox>
+
+                <TextBlock Grid.Row="3" Text="Scan interval" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal">
+                    <TextBox x:Name="IntervalTextBox" Width="90"/>
+                    <TextBlock Text=" seconds (minimum 10)" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <TextBlock Grid.Row="4" Text="Auto-lock dashboard" Margin="0,12,0,0"
+                           VerticalAlignment="Center" FontWeight="SemiBold"/>
+                <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Margin="0,12,0,0">
+                    <ComboBox x:Name="AutoLockComboBox" Width="110" IsEditable="True"
+                              IsTextSearchEnabled="False">
+                        <ComboBoxItem Content="Off"/>
+                        <ComboBoxItem Content="1"/>
+                        <ComboBoxItem Content="5"/>
+                        <ComboBoxItem Content="10"/>
+                        <ComboBoxItem Content="30"/>
+                    </ComboBox>
+                    <TextBlock Text=" inactive minutes (type any value)" Margin="8,0,0,0"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <TextBlock Grid.Row="5" Text="Auto-stop and exit" Margin="0,12,0,0"
+                           VerticalAlignment="Center" FontWeight="SemiBold"/>
+                <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Margin="0,12,0,0">
+                    <ComboBox x:Name="AutoExitComboBox" Width="110" IsEditable="True"
+                              IsTextSearchEnabled="False">
+                        <ComboBoxItem Content="Off"/>
+                        <ComboBoxItem Content="1"/>
+                        <ComboBoxItem Content="5"/>
+                        <ComboBoxItem Content="10"/>
+                        <ComboBoxItem Content="30"/>
+                    </ComboBox>
+                    <TextBlock Text=" inactive minutes (fully closes app)" Margin="8,0,0,0"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2" Background="White" CornerRadius="8" Padding="18" Margin="0,0,0,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <CheckBox x:Name="StartupCheckBox" Content="Start automatically when I sign in" Margin="0,0,0,10"/>
+                    <TextBlock Foreground="#2563EB" FontWeight="SemiBold" TextWrapping="Wrap"
+                               Text="Only files downloaded or changed after monitoring starts are copied. Existing files are skipped."/>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <TextBlock x:Name="StatusTextBlock" Text="Status: Paused" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="CurrentFileTextBlock" Text="Current file: —" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="LastBackupTextBlock" Text="Last successful backup: —" Margin="0,6,0,0"/>
+                    <TextBlock x:Name="CountsTextBlock" Text="Pending: 0   Errors: 0" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="3" Background="White" CornerRadius="8" Padding="18">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Recent activity" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                <ListBox x:Name="ActivityListBox" Grid.Row="1" BorderThickness="0"
+                         FontFamily="Consolas" FontSize="12"/>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="4" Margin="0,16,0,0">
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="StartPauseButton" Content="Start monitoring" Click="StartPause_Click"
+                        Background="{StaticResource AccentBrush}" Foreground="White"/>
+                <Button Content="Run backup now" Click="RunNow_Click"/>
+                <Button Content="Open destination" Click="OpenDestination_Click"/>
+                <Button Content="Copy diagnostics" Click="CopyDiagnostics_Click"/>
+                <Button Content="Save settings" Click="SaveSettings_Click"/>
+            </StackPanel>
+            <Button Content="Exit" HorizontalAlignment="Right" Margin="0" Click="Exit_Click"/>
+        </Grid>
+    </Grid>
+
+    <Grid x:Name="LockScreenPanel" Panel.ZIndex="20" Background="#FAFAF7">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,32,0,12">
+            <TextBlock Text="CACTUS RUNNER" FontFamily="Consolas" FontSize="28"
+                       FontWeight="Bold" Foreground="#292929" HorizontalAlignment="Center"/>
+            <TextBlock Text="PRESS SPACE TO JUMP" FontFamily="Consolas" FontSize="13"
+                       Foreground="#777777" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+        </StackPanel>
+
+        <Canvas x:Name="GameCanvas" Grid.Row="1" Margin="30,0,30,0"
+                ClipToBounds="True" Background="#FAFAF7">
+            <Grid x:Name="GameCloudOne" Width="72" Height="24"
+                  Canvas.Left="520" Canvas.Top="45" Opacity="0.45">
+                <Rectangle Height="4" Fill="#777777" VerticalAlignment="Bottom"/>
+                <Rectangle Width="30" Height="13" Fill="#777777"
+                           HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8,0,0,3"/>
+                <Rectangle Width="25" Height="18" Fill="#777777"
+                           HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+                <Rectangle Width="25" Height="10" Fill="#777777"
+                           HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,7,3"/>
+            </Grid>
+            <Grid x:Name="GameCloudTwo" Width="58" Height="20"
+                  Canvas.Left="160" Canvas.Top="105" Opacity="0.30">
+                <Rectangle Height="3" Fill="#777777" VerticalAlignment="Bottom"/>
+                <Rectangle Width="24" Height="12" Fill="#777777"
+                           HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="7,0,0,2"/>
+                <Rectangle Width="25" Height="16" Fill="#777777"
+                           HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,2"/>
+            </Grid>
+
+            <Rectangle x:Name="GroundLine" Height="3" Fill="#292929"
+                       Canvas.Left="0" Canvas.Bottom="70"/>
+            <Rectangle x:Name="GroundDashOne" Width="45" Height="3" Fill="#777777"
+                       Canvas.Left="210" Canvas.Bottom="55"/>
+            <Rectangle x:Name="GroundDashTwo" Width="22" Height="3" Fill="#777777"
+                       Canvas.Left="510" Canvas.Bottom="48"/>
+            <Rectangle x:Name="GroundDashThree" Width="65" Height="3" Fill="#777777"
+                       Canvas.Left="760" Canvas.Bottom="59"/>
+
+            <Canvas x:Name="RunnerCharacter" Width="64" Height="58"
+                  Canvas.Left="105" Canvas.Bottom="73">
+                <Polygon Points="0,31 16,24 20,12 32,12 35,28 26,43 13,42"
+                         Fill="#292929"/>
+                <Rectangle Width="34" Height="26" Fill="#292929"
+                           Canvas.Left="28" Canvas.Top="0"/>
+                <Rectangle Width="18" Height="8" Fill="#292929"
+                           Canvas.Left="45" Canvas.Top="22"/>
+                <Rectangle Width="22" Height="6" Fill="#292929"
+                           Canvas.Left="31" Canvas.Top="27"/>
+                <Rectangle Width="5" Height="5" Fill="#FAFAF7"
+                           Canvas.Left="50" Canvas.Top="6"/>
+                <Rectangle Width="5" Height="8" Fill="#FAFAF7"
+                           Canvas.Left="28" Canvas.Top="20"/>
+                <Rectangle x:Name="RunnerLegBack" Width="8" Height="19" Fill="#292929"
+                           Canvas.Left="20" Canvas.Top="39"/>
+                <Rectangle x:Name="RunnerLegFront" Width="8" Height="19" Fill="#292929"
+                           Canvas.Left="36" Canvas.Top="39"/>
+                <Rectangle Width="13" Height="5" Fill="#292929"
+                           Canvas.Left="15" Canvas.Top="53"/>
+                <Rectangle Width="13" Height="5" Fill="#292929"
+                           Canvas.Left="36" Canvas.Top="53"/>
+            </Canvas>
+
+            <Grid x:Name="RunnerCactusObstacle" Width="38" Height="63"
+                  Canvas.Left="700" Canvas.Bottom="73">
+                <Rectangle Width="12" Height="63" Fill="#292929"
+                           HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+                <Rectangle Width="12" Height="30" Fill="#292929"
+                           HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,15"/>
+                <Rectangle Width="13" Height="10" Fill="#292929"
+                           HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="5,0,0,35"/>
+                <Rectangle Width="10" Height="25" Fill="#292929"
+                           HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,26"/>
+                <Rectangle Width="12" Height="10" Fill="#292929"
+                           HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,5,20"/>
+            </Grid>
+
+            <Grid x:Name="RunnerCactusObstacleTwo" Width="58" Height="52"
+                  Canvas.Left="1120" Canvas.Bottom="73">
+                <Rectangle Width="10" Height="49" Fill="#292929"
+                           HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8,0,0,0"/>
+                <Rectangle Width="9" Height="25" Fill="#292929"
+                           HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,12"/>
+                <Rectangle Width="13" Height="8" Fill="#292929"
+                           HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="3,0,0,28"/>
+                <Rectangle Width="12" Height="52" Fill="#292929"
+                           HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,0"/>
+                <Rectangle Width="9" Height="23" Fill="#292929"
+                           HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,22"/>
+                <Rectangle Width="13" Height="8" Fill="#292929"
+                           HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,5,17"/>
+            </Grid>
+
+            <TextBlock x:Name="GameScoreText" Text="HI 00000  00000" FontFamily="Consolas"
+                       FontSize="17" Foreground="#555555" Canvas.Right="16" Canvas.Top="12"/>
+            <StackPanel x:Name="GameOverPanel" Canvas.Left="310" Canvas.Top="105"
+                        Visibility="Collapsed">
+                <TextBlock Text="GAME OVER" FontFamily="Consolas" FontSize="24"
+                           FontWeight="Bold" Foreground="#292929" HorizontalAlignment="Center"/>
+                <TextBlock Text="PRESS SPACE TO RESTART" FontFamily="Consolas"
+                           FontSize="12" Foreground="#666666" Margin="0,7,0,0"/>
+            </StackPanel>
+        </Canvas>
+
+        <Grid Grid.Row="2" Margin="20,8,20,18">
+            <Button x:Name="UnlockCactusButton" Width="42" Height="50"
+                    HorizontalAlignment="Left" Padding="0" Margin="0"
+                    Background="Transparent" BorderThickness="0"
+                    ToolTip="Player access" Click="UnlockCactus_Click">
+                <Grid Width="28" Height="42">
+                    <Rectangle Width="8" Height="38" RadiusX="3" RadiusY="3"
+                               Fill="#347A46" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+                    <Rectangle Width="8" Height="21" RadiusX="3" RadiusY="3"
+                               Fill="#347A46" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                    <Rectangle Width="10" Height="7" RadiusX="3" RadiusY="3"
+                               Fill="#347A46" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,8,0,0"/>
+                    <Rectangle Width="8" Height="18" RadiusX="3" RadiusY="3"
+                               Fill="#347A46" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    <Rectangle Width="10" Height="7" RadiusX="3" RadiusY="3"
+                               Fill="#347A46" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,6"/>
+                </Grid>
+            </Button>
+            <TextBlock Text="SPACE: JUMP" FontFamily="Consolas" Foreground="#888888"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+
+        <Border x:Name="PlayerCodePanel" Grid.RowSpan="3" Panel.ZIndex="30"
+                Width="350" Padding="28" Background="White" BorderBrush="#292929"
+                BorderThickness="2" CornerRadius="4" HorizontalAlignment="Center"
+                VerticalAlignment="Center" Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock Text="PLAYER ACCESS" FontFamily="Consolas" FontSize="20"
+                           FontWeight="Bold" HorizontalAlignment="Center"/>
+                <TextBlock Text="Enter player code" FontFamily="Consolas"
+                           HorizontalAlignment="Center" Margin="0,14,0,8"/>
+                <PasswordBox x:Name="PlayerCodeBox" Padding="9" FontSize="18"
+                             MaxLength="64" KeyDown="PlayerCodeBox_KeyDown"/>
+                <TextBlock x:Name="PlayerCodeErrorText" Text="Invalid player code"
+                           Foreground="#B91C1C" FontFamily="Consolas"
+                           HorizontalAlignment="Center" Margin="0,8,0,0"
+                           Visibility="Collapsed"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
+                    <Button Content="Unlock" Click="UnlockPlayerCode_Click"/>
+                    <Button Content="Cancel" Margin="0" Click="CancelPlayerCode_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+    </Grid>
+</Window>
